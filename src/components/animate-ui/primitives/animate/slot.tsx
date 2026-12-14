@@ -58,31 +58,40 @@ function mergeProps<T extends HTMLElement>(
   return merged;
 }
 
+// One motion component per child type, created once outside render: a component
+// made during render (even under useMemo, which may drop its cache) gets a new
+// identity and remounts the child, losing its state.
+const motionComponents = new Map<React.ElementType, React.ElementType>();
+
+function motionComponentFor(type: React.ElementType): React.ElementType {
+  if (typeof type === 'object' && type !== null && isMotionComponent(type)) {
+    return type;
+  }
+  let component = motionComponents.get(type);
+  if (!component) {
+    component = motion.create(type) as React.ElementType;
+    motionComponents.set(type, component);
+  }
+  return component;
+}
+
 function Slot<T extends HTMLElement = HTMLElement>({
   children,
   ref,
   ...props
 }: SlotProps<T>) {
-  const isAlreadyMotion =
-    typeof children.type === 'object' &&
-    children.type !== null &&
-    isMotionComponent(children.type);
-
-  const Base = React.useMemo(
-    () =>
-      isAlreadyMotion
-        ? (children.type as React.ElementType)
-        : motion.create(children.type as React.ElementType),
-    [isAlreadyMotion, children.type],
-  );
-
   if (!React.isValidElement(children)) return null;
+
+  const Base = motionComponentFor(children.type as React.ElementType);
 
   const { ref: childRef, ...childProps } = children.props as AnyProps;
 
   const mergedProps = mergeProps(childProps, props);
 
   return (
+    // Base comes from the module-level cache above, so its identity is the same on
+    // every render for the same child type; the rule cannot see through the cache.
+    // eslint-disable-next-line react-hooks/static-components
     <Base {...mergedProps} ref={mergeRefs(childRef as React.Ref<T>, ref)} />
   );
 }

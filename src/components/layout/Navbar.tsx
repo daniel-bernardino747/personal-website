@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useTheme } from "next-themes";
 import { localeHref, LOCALES } from "@/i18n/routing";
 import { useLocale, useSitePath } from "@/i18n/client";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 // Every link must land somewhere the home actually renders. "Skills" and "Other"
 // used to point at `/#skills` and `/#other` — anchors no page carries — while
@@ -59,6 +59,8 @@ const itemVariants = {
   },
 };
 
+const subscribeNever = () => () => {};
+
 export function Navbar() {
   const identity = useIdentity();
   const t = useDictionary();
@@ -66,11 +68,9 @@ export function Navbar() {
   const locale = useLocale();
   const path = useSitePath();
   const otherLocale = LOCALES.find((l) => l !== locale)!;
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // The theme is only known on the client: false on the server and during
+  // hydration, true after, without an effect that sets state on mount.
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
 
   if (path === "/chat") return null;
 

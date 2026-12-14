@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, animate, useTransform } from "framer-motion";
+import { motion, useMotionValue, animate, useTransform, type AnimationPlaybackControls } from "framer-motion";
 import React, { useEffect, useRef } from "react";
 
 interface InfiniteMarqueeProps {
@@ -22,7 +22,7 @@ export const InfiniteMarquee: React.FC<InfiniteMarqueeProps> = ({
 }) => {
   const x = useMotionValue(0);
   const xPercent = useTransform(x, (v) => `${v}%`);
-  const controlsRef = useRef<any>(null);
+  const controlsRef = useRef<AnimationPlaybackControls | null>(null);
 
   useEffect(() => {
     const fromValue = direction === "left" ? 0 : -50;

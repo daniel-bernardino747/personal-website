@@ -1,0 +1,27 @@
+# Lint, tipos e testes a cada PR e a cada push na master. Não faz build nem
+# deploy: isso continua no `career` (deploy.yml, ADR-0016).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      # `npm test` roda o pretest, que busca o Corpus no `career` privado; este
+      # repositório é público e os logs também, então os testes rodam sem ele.
+      - run: npx vitest run

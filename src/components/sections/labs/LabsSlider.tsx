@@ -64,7 +64,8 @@ export function LabsSlider({ demos }: { demos: LabsDemo[] }) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measure);
     };
-    measure();
+    // The first measure waits a frame too, so the state is set from a callback.
+    onScroll();
     el.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
