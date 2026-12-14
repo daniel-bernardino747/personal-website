@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { buildSystemPrompt } from './prompt';
 import { getCorpus } from '@/lib/corpus/site';
+import { siteJsonPath, type Corpus } from '@/lib/corpus/source';
+
+// The prompt is built from the Corpus fetched out of the private `career`
+// checkout; CI has no such checkout, so these run only where it was fetched.
+const hasCorpus = existsSync(siteJsonPath());
 
 /**
  * The system prompt is the only thing standing between a language model and
@@ -12,9 +19,14 @@ import { getCorpus } from '@/lib/corpus/site';
  * What they cannot check is whether the model obeys. That is what the acceptance
  * criteria in the ticket are for, run against the real API.
  */
-describe('the agent system prompt', () => {
-  const prompt = buildSystemPrompt();
-  const corpus = getCorpus();
+describe.skipIf(!hasCorpus)('the agent system prompt', () => {
+  // Built in beforeAll, not at collection, so a skipped suite never reads the Corpus.
+  let prompt: string;
+  let corpus: Corpus;
+  beforeAll(() => {
+    prompt = buildSystemPrompt();
+    corpus = getCorpus();
+  });
 
   it('quotes every Featured Metric verbatim', () => {
     const withMetrics = corpus.featured.filter((record) => record.metric);
@@ -74,9 +86,13 @@ describe('the agent system prompt', () => {
   });
 });
 
-describe('the agent system prompt in Portuguese (ADR-0015)', () => {
-  const prompt = buildSystemPrompt('pt');
-  const corpus = getCorpus('pt');
+describe.skipIf(!hasCorpus)('the agent system prompt in Portuguese (ADR-0015)', () => {
+  let prompt: string;
+  let corpus: Corpus;
+  beforeAll(() => {
+    prompt = buildSystemPrompt('pt');
+    corpus = getCorpus('pt');
+  });
 
   it('quotes every Featured Metric as its reviewed Portuguese string', () => {
     const withMetrics = corpus.featured.filter((record) => record.metric);

@@ -1,8 +1,15 @@
+import { existsSync } from 'node:fs';
+
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { isMockEnabled } from './mock';
 import { getCorpus } from '@/lib/corpus/site';
+import { siteJsonPath } from '@/lib/corpus/source';
 import { buildChatAnswers } from '@/lib/chat/answers';
+
+// The mock answers from the Corpus fetched out of the private `career` checkout;
+// CI has no such checkout, so the tests that stream an answer run only where it was fetched.
+const hasCorpus = existsSync(siteJsonPath());
 
 /**
  * The mock agent is the one piece of this system that could quietly undo the
@@ -55,7 +62,7 @@ describe('the mock agent', () => {
     expect(isMockEnabled()).toBe(true);
   });
 
-  it('answers only from the Featured Corpus, inventing nothing', async () => {
+  it.skipIf(!hasCorpus)('answers only from the Featured Corpus, inventing nothing', async () => {
     setEnv('development', '1');
     const { mockStream } = await import('./mock');
 
@@ -78,7 +85,7 @@ describe('the mock agent', () => {
     expect(text).toBe(target!.response);
   });
 
-  it('refuses rather than improvising when the question has no match', async () => {
+  it.skipIf(!hasCorpus)('refuses rather than improvising when the question has no match', async () => {
     setEnv('development', '1');
     const { mockStream } = await import('./mock');
 
