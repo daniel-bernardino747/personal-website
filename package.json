@@ -6,7 +6,7 @@
     "dev": "node --no-warnings scripts/fetch-corpus.mjs && next dev",
     "build": "node --no-warnings scripts/fetch-corpus.mjs && next build && node scripts/bake-corpus.mjs && node scripts/pack-deploy.mjs",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "project:image": "node --no-warnings --conditions=react-server scripts/project-image.mjs",
     "mindset": "node scripts/mindset.mjs",
     "test": "vitest run",
@@ -15,7 +15,8 @@
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "dev:mock": "node --no-warnings scripts/fetch-corpus.mjs && node scripts/dev-mock.mjs",
     "corpus:fetch": "node --no-warnings scripts/fetch-corpus.mjs",
-    "pretest": "node --no-warnings scripts/fetch-corpus.mjs --json-only"
+    "pretest": "node --no-warnings scripts/fetch-corpus.mjs --json-only",
+    "prepare": "husky"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
@@ -41,6 +42,8 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@tailwindcss/postcss": "^4.2.1",
     "@types/node": "^25",
     "@types/pg": "^8.23.1",
@@ -48,6 +51,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.1.6",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "postcss": "^8",
     "sharp": "^0.34.5",
     "tailwindcss": "^4.2.1",
